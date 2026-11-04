@@ -17,15 +17,17 @@ class TelegramUserMixin(models.Model):
 
     @classmethod
     def get_or_create_telegram_user(cls, tg_user):
+        obj = cls.objects.filter(user_id=tg_user.id).first()
+        if obj:
+            return obj
+
         fields = {f.name for f in cls._meta.concrete_fields}
-        values = {
+        data = {
             "username": tg_user.username or str(tg_user.id),
             "first_name": tg_user.first_name,
             "last_name": tg_user.last_name or "",
+            "password": make_password(None),
         }
-        defaults = {k: v for k, v in values.items() if k in fields}
-        if "password" in fields:
-            defaults["password"] = make_password(str(tg_user.id))
+        data = {k: v for k, v in data.items() if k in fields}
 
-        obj, _ = cls.objects.get_or_create(user_id=tg_user.id, defaults=defaults)
-        return obj
+        return cls.objects.create(user_id=tg_user.id, **data)
