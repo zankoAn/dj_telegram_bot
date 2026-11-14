@@ -36,18 +36,23 @@ from dj_telegram_bot.core.handlers import callback_handler, command_handler
 
 @command_handler("start")
 def start(ctx):
-    ctx.bot.send_message(ctx.chat_id, "Hello!")
+    ctx.bot.send_message(chat_id=ctx.chat_id, text="Hello!")
 
 @callback_handler("buy_*")
 def buy(ctx):
     item = ctx.callback_data.removeprefix("buy_")
-    ctx.bot.answer_callback_query(ctx.callback_query.id, text=f"Added {item}")
+    ctx.bot.answer_callback_query(
+        callback_query_id=ctx.callback_query.id,
+        text=f"Added {item}",
+    )
 
 @command_handler("stats")
 @staff_required
 def stats(ctx):
-    ctx.bot.send_message(ctx.chat_id, "Staff only!")
+    ctx.bot.send_message(chat_id=ctx.chat_id, text="Staff only!")
 ```
+
+> **Tip:** always pass arguments by name (`chat_id=...`, `text=...`) instead of by position. Parameter order can change between Bot API updates, keyword arguments keep your code working.
 
 ## Features
 
@@ -113,7 +118,7 @@ from dj_telegram_bot.core.handlers import command_handler
 
 @command_handler("start")
 def start(ctx):
-    ctx.bot.send_message(ctx.chat_id, "Hello!")
+    ctx.bot.send_message(chat_id=ctx.chat_id, text="Hello!")
 ```
 
 Open your bot in Telegram and send `/start`. It answers **Hello!** 🎉
