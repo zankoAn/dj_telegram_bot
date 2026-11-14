@@ -1,9 +1,9 @@
 from dj_telegram_bot.core.handlers import (
     CallBackQueryHandler,
+    ChosenInlineResultHandler,
     CommandHandler,
-    MessageHandler,
     InlineQueryHandler,
-    ChosenInlineResultHandler
+    MessageHandler,
 )
 from dj_telegram_bot.core.telegram import Telegram
 from dj_telegram_bot.core.types import Update
