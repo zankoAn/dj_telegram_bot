@@ -22,8 +22,6 @@ Decorator routing · Messages and keyboards in the admin · Fully typed
 
 <br>
 
-https://github.com/user-attachments/assets/5307e4c1-4f2a-4c2f-94e7-b05d9fec2788
-
 <br>
 
 ## Why dj_telegram_bot?
