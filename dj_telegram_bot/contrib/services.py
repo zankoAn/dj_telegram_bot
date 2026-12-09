@@ -10,10 +10,12 @@ from dj_telegram_bot.contrib.models import BotUpdateStatus, ChannelSponsor, Mess
 def get_tm_client():
     from dj_telegram_bot.core.telegram import Telegram
 
+    conf = settings.DJ_TELEGRAM_BOT
+
     return Telegram(
-        token=settings.BOT_TOKEN,
-        webhook_url=settings.TM_WEBHOOK_URL,
-        proxy_socks=getattr(settings, "PROXY_SOCKS", None),
+        token=conf["BOT_TOKEN"],
+        webhook_url=conf["WEBHOOK_URL"],
+        proxy_socks=conf.get("PROXY_SOCKS"),
     )
 
 
