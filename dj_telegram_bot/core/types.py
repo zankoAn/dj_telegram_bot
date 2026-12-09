@@ -54,6 +54,27 @@ class Update(_BaseModel):
     stopped_message_generation: MessageGenerationStopped | None = None
 
 
+class BotFullInfo(_BaseModel):
+    id: int
+    is_bot: bool
+    first_name: str
+    username: str | None = None
+    active_usernames: List[str] | None = None
+    can_join_groups: bool | None = None
+    can_read_all_group_messages: bool | None = None
+    supports_guest_queries: bool | None = None
+    supports_inline_queries: bool | None = None
+    inline_query_placeholder: str | None = None
+    needs_inline_query_location: bool | None = None
+    can_connect_to_business: bool | None = None
+    has_main_web_app: bool | None = None
+    has_topics_enabled: bool | None = None
+    allows_users_to_create_topics: bool | None = None
+    has_topic_sidebar: bool | None = None
+    can_manage_bots: bool | None = None
+    supports_join_request_queries: bool | None = None
+
+
 class User(_BaseModel):
     id: int
     is_bot: bool
@@ -63,16 +84,6 @@ class User(_BaseModel):
     language_code: str | None = None
     is_premium: bool | None = None
     added_to_attachment_menu: bool | None = None
-    can_join_groups: bool | None = None
-    can_read_all_group_messages: bool | None = None
-    supports_guest_queries: bool | None = None
-    supports_inline_queries: bool | None = None
-    can_connect_to_business: bool | None = None
-    has_main_web_app: bool | None = None
-    has_topics_enabled: bool | None = None
-    allows_users_to_create_topics: bool | None = None
-    can_manage_bots: bool | None = None
-    supports_join_request_queries: bool | None = None
 
 
 class Chat(_BaseModel):
@@ -882,7 +893,7 @@ class RichBlockBlockQuotation(_BaseModel):
 
 class RichBlockExpandableBlockQuotation(_BaseModel):
     type: str = "expandable_blockquote"
-    text: RichText
+    blocks: list[RichBlock]
     credit: RichText | None = None
 
 
@@ -1036,7 +1047,7 @@ class InputRichBlockBlockQuotation(_BaseModel):
 
 class InputRichBlockExpandableBlockQuotation(_BaseModel):
     type: str = "expandable_blockquote"
-    text: RichText
+    blocks: List[InputRichBlock]
     credit: RichText | None = None
 
 
@@ -1485,6 +1496,7 @@ class WriteAccessAllowed(_BaseModel):
     from_request: bool | None = None
     web_app_name: str | None = None
     from_attachment_menu: bool | None = None
+    inviter: User | None = None
 
 
 class VideoChatScheduled(_BaseModel):

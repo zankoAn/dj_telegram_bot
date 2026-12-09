@@ -2,7 +2,7 @@ import json
 import logging
 import os
 from io import BufferedReader
-from typing import Any, Dict, List, cast
+from typing import Any, Dict, List, Literal, cast
 
 import requests
 
@@ -15,6 +15,7 @@ from dj_telegram_bot.core.types import (
     BotCommandScope,
     BotCommandScopeDefault,
     BotDescription,
+    BotFullInfo,
     BotName,
     BotShortDescription,
     BusinessConnection,
@@ -260,9 +261,9 @@ class Telegram:
         """Close the session."""
         self._session.close()
 
-    def get_me(self) -> User:
+    def get_me(self) -> BotFullInfo:
         response = self._make_request("getMe", method="GET")
-        return User.model_validate(response)
+        return BotFullInfo.model_validate(response)
 
     def send_message(
         self,
@@ -2823,6 +2824,52 @@ class Telegram:
         response = self._make_request(
             "setManagedBotAccessSettings", method="POST", data=payload
         )
+        return bool(response)
+
+    def set_my_settings(
+        self,
+        supports_inline_queries: bool | None = False,
+        inline_query_placeholder: str | None = None,
+        needs_inline_query_location: bool | None = False,
+        inline_feedback_share_denominator: int | None = None,
+        can_join_groups: bool | None = False,
+        can_read_all_group_messages: bool | None = False,
+        can_connect_to_business: bool | None = False,
+        can_manage_bots: bool | None = False,
+        supports_guest_queries: bool | None = False,
+        supports_join_request_queries: bool | None = False,
+        has_topics_enabled: bool | None = False,
+        allows_users_to_create_topics: bool | None = False,
+        has_topic_sidebar: bool | None = False,
+        can_communicate_with_bots: bool | None = False,
+        callback_query_mode: Literal["default", "auto", "inline"] = "default",
+    ) -> bool:
+        """
+        Use this method to change the settings of the bot.
+        Settings that aren't specified remain unchanged.
+
+        Args:
+            See full parameters here: [setmysettings](https://core.telegram.org/bots/api#setmysettings)
+
+        """
+        payload = {
+            "supports_inline_queries": supports_inline_queries,
+            "inline_query_placeholder": inline_query_placeholder,
+            "needs_inline_query_location": needs_inline_query_location,
+            "inline_feedback_share_denominator": inline_feedback_share_denominator,
+            "can_join_groups": can_join_groups,
+            "can_read_all_group_messages": can_read_all_group_messages,
+            "can_connect_to_business": can_connect_to_business,
+            "can_manage_bots": can_manage_bots,
+            "supports_guest_queries": supports_guest_queries,
+            "supports_join_request_queries": supports_join_request_queries,
+            "has_topics_enabled": has_topics_enabled,
+            "allows_users_to_create_topics": allows_users_to_create_topics,
+            "has_topic_sidebar": has_topic_sidebar,
+            "can_communicate_with_bots": can_communicate_with_bots,
+            "callback_query_mode": callback_query_mode,
+        }
+        response = self._make_request("setmysettings", method="POST", data=payload)
         return bool(response)
 
     def set_my_commands(
