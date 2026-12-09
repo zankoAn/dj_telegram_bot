@@ -105,7 +105,7 @@ class BaseHandler:
     def message(self) -> Message:
         cq = self.callback_query
         if cq and isinstance(cq.message, Message):
-            return cast(Message, cq.message)
+            return cq.message
 
         return cast(Message, self.update.message)
 
@@ -124,7 +124,7 @@ class BaseHandler:
         """
         cq = self.callback_query
         if cq and cq.message:
-            return cast(Chat, cq.message.chat)
+            return cq.message.chat
 
         if cq and cq.inline_message_id:
             return cast(Chat, cq.from_user)
@@ -133,7 +133,7 @@ class BaseHandler:
             return cast(Chat, self.inline_query.from_user)
 
         if self.update.message:
-            return cast(Chat, self.update.message.chat)
+            return self.update.message.chat
 
         if self.update.channel_post:
             return self.update.channel_post.chat

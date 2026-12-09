@@ -105,14 +105,13 @@ class SponsorGuard:
             reply_markup=self.build_markup(channels),
         )
 
-
     def on_inline_message_callback(self, channels) -> None:
         if self.custom_callback:
             return self.custom_callback(self.h, channels)
 
         text = self._db_text(self.ERROR_TEXT_KEY, self.DEFAULT_ERROR_TEXT)
         self.h.bot.answer_callback_query(
-            self.h.callback_query.id, text=text, show_alert=True
+            callback_query_id=self.h.callback_query.id, text=text, show_alert=True
         )
 
     def on_inline(self, channels) -> None:
@@ -127,9 +126,11 @@ class SponsorGuard:
             input_message_content=InputTextMessageContent(message_text=text),
         )
         self.h.bot.answer_inline_query(
-            self.h.inline_query.id, [article], cache_time=0, is_personal=True
+            inline_query_id=self.h.inline_query.id,
+            results=[article],
+            cache_time=0,
+            is_personal=True,
         )
-
 
     enforce = ensure_joined  # backward compatibility
 
@@ -147,7 +148,6 @@ def sponsor_required(func=None, *, on_inline=None, on_callback=None):
         return wrapper
 
     return decorator(func) if func is not None else decorator
-
 
 
 def _user_flag_required(flag: str):

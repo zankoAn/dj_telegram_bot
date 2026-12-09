@@ -128,6 +128,9 @@ class _MethodDescriptor:
     def __get__(self, instance, owner=None):
         return self if instance is None else MethodType(self.func, instance)
 
+    def __call__(self, *args, **kwargs):
+        return self.func(*args, **kwargs)
+
 
 class _RouteDescriptor(_MethodDescriptor):
     """Descriptor for @*_handler"""
@@ -148,16 +151,13 @@ class _RouteDescriptor(_MethodDescriptor):
 
     def make_route(self, binding: _Binding) -> Route:
         return Route(
-            binding.trigger,
-            self.func,
-            self.owner,
-            self.name,
-            binding.priority,
-            binding.step,
+            trigger=binding.trigger,
+            func=self.func,
+            owner=self.owner,
+            name=self.name,
+            priority=binding.priority,
+            step=binding.step,
         )
-
-    def __call__(self, *args, **kwargs):
-        return self.func(*args, **kwargs)
 
 
 class _BeforeDescriptor(_MethodDescriptor):
@@ -199,7 +199,7 @@ class Router:
         self._exact: dict[str, dict[str, Route]] = defaultdict(dict)
         self._wildcards: dict[str, list[Route]] = defaultdict(list)
         self._pending: list[tuple[_RouteDescriptor, _Binding]] = []
-        self.before: list[Callable[..., Any]] = []
+        self.before: list[_BeforeDescriptor] = []
 
     def defer(self, desc: _RouteDescriptor, binding: _Binding) -> None:
         self._pending.append((desc, binding))
@@ -217,14 +217,14 @@ class Router:
 
         table = self._steps if route.step else self._exact
         bucket = table[handler_type]
-        self._warn_if_overridden(handler_type, bucket.get(route.trigger), route)
+        self._warn_if_overridden(handler_type, old=bucket.get(route.trigger), new=route)
         bucket[route.trigger] = route
 
     def _register_wildcard(self, handler_type: str, route: Route) -> None:
         bucket = self._wildcards[handler_type]
         old = next((r for r in bucket if r.trigger == route.trigger), None)
         if old:
-            self._warn_if_overridden(handler_type, old, route)
+            self._warn_if_overridden(handler_type, old, new=route)
             bucket.remove(old)
 
         bucket.append(route)

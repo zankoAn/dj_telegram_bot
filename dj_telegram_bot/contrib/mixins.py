@@ -26,7 +26,7 @@ class TelegramUserMixin(models.Model):
             "username": tg_user.username or str(tg_user.id),
             "first_name": tg_user.first_name,
             "last_name": tg_user.last_name or "",
-            "password": make_password(None),
+            "password": make_password(password=None),
         }
         data = {k: v for k, v in data.items() if k in fields}
 
