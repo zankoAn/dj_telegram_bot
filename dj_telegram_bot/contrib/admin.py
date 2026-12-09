@@ -3,6 +3,8 @@ import json
 from django import forms
 from django.contrib import admin, messages
 from django.db import transaction
+from django.utils.html import format_html
+from django.utils.text import Truncator
 from django.utils.translation import gettext as _
 
 from dj_telegram_bot.contrib.models import (
@@ -47,6 +49,11 @@ class MessageAdmin(admin.ModelAdmin):
     form = MessageAdminForm
     change_form_template = "admin/bot/messages/keyboard_builder_change_form.html"
 
+    list_display = ("related_step", "text_preview")
+    list_display_links = ("text_preview",)
+    search_fields = ("related_step", "text")
+    list_per_page = 80
+
     BUTTON_DATA_FIELDS = (
         "url",
         "callback_data",
@@ -71,7 +78,7 @@ class MessageAdmin(admin.ModelAdmin):
         except json.JSONDecodeError:
             self.message_user(
                 request,
-                _("داده‌ی کیبورد نامعتبر است (JSON خراب)."),
+                _("دیتای کیبورد معتبر نیستش (JSON خرابه)."),
                 level=messages.ERROR,
             )
             return
@@ -102,7 +109,7 @@ class MessageAdmin(admin.ModelAdmin):
 
                 self.message_user(
                     request,
-                    _("کیبورد و دکمه‌ها با موفقیت ذخیره شدند."),
+                    _("کیبورد و دکمه‌ها با موفقیت ذخیره شدن."),
                     level=messages.SUCCESS,
                 )
 
@@ -118,3 +125,18 @@ class MessageAdmin(admin.ModelAdmin):
             raw["switch_inline_query_current_chat"] = ""
 
         return {field: raw.get(field) for field in self.BUTTON_DATA_FIELDS}
+
+    @admin.display(description=_("msg"), ordering="text")
+    def text_preview(self, obj):
+        if not obj.text:
+            return "—"
+
+        text = " ".join(obj.text.split())
+        return format_html(
+            '<span dir="auto" title="{}" style="'
+            "display:inline-block;max-width:260px;overflow:hidden;"
+            'text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;">'
+            "{}</span>",
+            obj.text,
+            Truncator(text).chars(40),
+        )
