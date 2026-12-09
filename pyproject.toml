@@ -22,8 +22,8 @@ classifiers = [
 ]
 dependencies = [
     "django>=6.0",
-    "pydantic>=2.13.4",
-    "requests>=2.34.2",
+    "pydantic>=2",
+    "requests>=2.32",
 ]
 
 [dependency-groups]
@@ -32,6 +32,7 @@ dev = [
     "twine>=6.2.0",
     "mkdocs-material>=9.8.0",
     "django-stubs>=6.1.2",
+    "ty>=1.2.0",
 ]
 
 [project.urls]
