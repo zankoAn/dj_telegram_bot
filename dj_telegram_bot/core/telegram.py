@@ -152,7 +152,6 @@ class Telegram:
         url = f"{self.webhook}/bot{self.token}/{method_name}"
         params = self._clean_dict(params)
         data = self._clean_dict(data)
-        response = None
         try:
             if method.upper() == "GET":
                 response = self._session.get(
