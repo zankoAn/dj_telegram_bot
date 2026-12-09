@@ -87,8 +87,11 @@ uv add dj_telegram_bot
 # settings.py
 INSTALLED_APPS = [..., "dj_telegram_bot.contrib"]
 
-BOT_TOKEN = "your-telegram-bot-token"
-TM_WEBHOOK_URL = "https://api.telegram.org"  # or your local Bot API server
+DJ_TELEGRAM_BOT = {
+    "BOT_TOKEN": "your-telegram-bot-token",
+    "WEBHOOK_URL": "https://api.telegram.org",  # or your local Bot API server
+    "PROXY_SOCKS": None,  # optional, e.g. "socks5://127.0.0.1:1080"
+}
 ```
 
 **2. URLs and migrations**
