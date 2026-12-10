@@ -2,6 +2,7 @@ from functools import lru_cache
 
 from django.conf import settings
 from django.core.cache import cache
+from django.core.exceptions import ImproperlyConfigured
 
 from dj_telegram_bot.contrib.models import BotUpdateStatus, ChannelSponsor, Message
 
@@ -10,11 +11,14 @@ from dj_telegram_bot.contrib.models import BotUpdateStatus, ChannelSponsor, Mess
 def get_tm_client():
     from dj_telegram_bot.core.telegram import Telegram
 
-    conf = settings.DJ_TELEGRAM_BOT
+    conf = getattr(settings, "DJ_TELEGRAM_BOT", {})
+
+    if not conf.get("BOT_TOKEN"):
+        raise ImproperlyConfigured('DJ_TELEGRAM_BOT["BOT_TOKEN"] is required.')
 
     return Telegram(
         token=conf["BOT_TOKEN"],
-        webhook_url=conf["TM_WEBHOOK_URL"],
+        webhook_url=conf.get("TM_WEBHOOK_URL", "https://api.telegram.org"),
         proxy_socks=conf.get("PROXY_SOCKS"),
     )
 
