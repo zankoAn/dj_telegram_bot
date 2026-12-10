@@ -14,7 +14,7 @@ def get_tm_client():
 
     return Telegram(
         token=conf["BOT_TOKEN"],
-        webhook_url=conf["WEBHOOK_URL"],
+        webhook_url=conf["TM_WEBHOOK_URL"],
         proxy_socks=conf.get("PROXY_SOCKS"),
     )
 
