@@ -85,12 +85,15 @@ class BaseHandler:
         return self.inline_query.query if self.inline_query else ""
 
     @property
-    def message(self) -> Message:
+    def message(self) -> Message | None:
         cq = self.callback_query
-        if cq and isinstance(cq.message, Message):
-            return cq.message
+        if cq and cq.message:
+            if isinstance(cq.message, Message):
+                return cq.message
 
-        return cast(Message, self.update.message)
+            return None
+
+        return self.update.message
 
     @property
     def text(self) -> str:
