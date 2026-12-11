@@ -127,7 +127,7 @@ class Telegram:
             raise ValueError("BOT_TOKEN is required.")
 
         if not webhook_url:
-            raise ValueError("TM_WEBHOOK_URL is required.")
+            raise ValueError("WEBHOOK_URL is required.")
 
     def _setup_proxy(self, proxy_socks) -> Dict[str, str] | None:
         """Configure SOCKS5 proxy if provided."""

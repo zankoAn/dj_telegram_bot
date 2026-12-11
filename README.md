@@ -89,8 +89,8 @@ INSTALLED_APPS = [..., "dj_telegram_bot.contrib"]
 
 DJ_TELEGRAM_BOT = {
     "BOT_TOKEN": "your-telegram-bot-token",
-    "TM_WEBHOOK_URL": "https://api.telegram.org",  # or your local Bot API server
-    "PROXY_SOCKS": None,  # optional, e.g. "socks5://127.0.0.1:1080"
+    "WEBHOOK_URL": "https://api.telegram.org",  # optional: or your local Bot API server
+    "PROXY_SOCKS": None,  # optional, e.g. "127.0.0.1:1080"
 }
 ```
 
