@@ -156,14 +156,22 @@ class BaseHandler:
         return self.user.id if self.user else 0
 
     @property
-    def sender(self) -> User | Chat | None:
-        if self.user:
-            return self.user
-
-        if post := self.update.channel_post:
+    def sender_chat(self) -> Chat | None:
+        update = self.update
+        if post := update.channel_post:
             return post.sender_chat or post.chat
 
+        if msg := update.message:
+            return msg.sender_chat
+
         return None
+
+    @property
+    def sender(self) -> User | Chat | None:
+        if chat := self.sender_chat:
+            return chat
+
+        return self.user
 
     @property
     def chat_id(self) -> int:
