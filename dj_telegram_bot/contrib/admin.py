@@ -13,7 +13,15 @@ from dj_telegram_bot.contrib.models import (
     ChannelSponsor,
     Keyboard,
     Message,
+    TelegramUser,
 )
+
+
+@admin.register(TelegramUser)
+class TelegramUserAdmin(admin.ModelAdmin):
+    list_display = ("user_id", "tg_username", "step", "tg_is_active", "is_admin")
+    list_filter = ("tg_is_active", "is_admin")
+    search_fields = ("=user_id", "tg_username")
 
 
 @admin.register(BotUpdateStatus)

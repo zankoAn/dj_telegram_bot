@@ -3,6 +3,38 @@ import json
 from django.db import models
 
 
+class AbstractTelegramUser(models.Model):
+    user_id = models.BigIntegerField(unique=True)
+    step = models.CharField(max_length=30, default="home")
+    tg_username = models.CharField(max_length=64, blank=True)
+    tg_first_name = models.CharField(max_length=255, blank=True)
+    tg_last_name = models.CharField(max_length=255, blank=True)
+    tg_is_active = models.BooleanField(default=True)
+    is_admin = models.BooleanField(default=False)
+
+    class Meta:
+        abstract = True
+
+    def __str__(self):
+        return self.tg_username or str(self.user_id)
+
+    @classmethod
+    def get_or_create_telegram_user(cls, tg_user):
+        obj, _ = cls.objects.get_or_create(
+            user_id=tg_user.id,
+            defaults={
+                "tg_username": tg_user.username or "",
+                "tg_first_name": tg_user.first_name or "",
+                "tg_last_name": tg_user.last_name or "",
+            },
+        )
+        return obj
+
+
+class TelegramUser(AbstractTelegramUser):
+    """Default model. Replace it via DJ_TELEGRAM_BOT["USER_MODEL"]."""
+
+
 class BotUpdateStatus(models.Model):
     is_update = models.BooleanField(default=False)
     update_msg = models.TextField(default="bot is updated !")

@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from django.apps import apps
 from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured
@@ -21,6 +22,12 @@ def get_tm_client():
         webhook_url=conf.get("TM_WEBHOOK_URL", "https://api.telegram.org"),
         proxy_socks=conf.get("PROXY_SOCKS"),
     )
+
+
+def get_telegram_user_model():
+    conf = getattr(settings, "DJ_TELEGRAM_BOT", {})
+    label = conf.get("USER_MODEL", "contrib.TelegramUser")
+    return apps.get_model(label)
 
 
 class BotStatusService:

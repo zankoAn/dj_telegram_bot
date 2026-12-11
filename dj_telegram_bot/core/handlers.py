@@ -23,15 +23,15 @@ __all__ = [
 ]
 
 
-from functools import lru_cache
 from typing import Any, ClassVar, cast
 
-from django.contrib.auth import get_user_model
-from django.core.exceptions import FieldDoesNotExist, ImproperlyConfigured
 from django.utils.functional import cached_property
 
-from dj_telegram_bot.contrib.mixins import TelegramUserMixin
-from dj_telegram_bot.contrib.services import BotStatusService, MessageService
+from dj_telegram_bot.contrib.services import (
+    BotStatusService,
+    MessageService,
+    get_telegram_user_model,
+)
 from dj_telegram_bot.core.routing import (
     Route,
     Router,
@@ -55,23 +55,6 @@ from dj_telegram_bot.core.types import (
     Update,
     User,
 )
-
-
-@lru_cache()
-def user_model_supported(model) -> bool:
-    """True if the model uses the mixin, or has real `user_id` and `step` fields."""
-
-    if issubclass(model, TelegramUserMixin):
-        return True
-
-    for name in ("user_id", "step"):
-        try:
-            if model._meta.get_field(name).is_relation:
-                return False
-        except FieldDoesNotExist:
-            return False
-
-    return True
 
 
 class BaseHandler:
@@ -191,24 +174,18 @@ class BaseHandler:
     @cached_property
     def _db_user(self):
         """Internal: the DB user, or None (no user in the update, or unsupported model)."""
-        user = self.sender
-        model = get_user_model()
-        if not user or not user_model_supported(model):
+        user = self.user
+        if not user:
             return None
 
-        if self.is_private() and issubclass(model, TelegramUserMixin):
+        model = get_telegram_user_model()
+        if self.is_private():
             return model.get_or_create_telegram_user(user)
 
         return model.objects.filter(user_id=user.id).first()
 
     @property
     def user_obj(self):
-        if not user_model_supported(get_user_model()):
-            raise ImproperlyConfigured(
-                "user_obj needs `user_id` and `step` fields on your AUTH_USER_MODEL. "
-                "Inherit from `TelegramUserMixin` or add them yourself."
-            )
-
         return self._db_user
 
     def set_step(self, step: str) -> None:
@@ -244,7 +221,7 @@ class BaseHandler:
 
     def is_update_mode(self):
         user = self._db_user
-        if user and user.is_superuser:
+        if user and user.is_admin:
             return False
 
         status = BotStatusService.get_status()
@@ -258,7 +235,7 @@ class BaseHandler:
 
     def is_user_block(self, notify_user=False):
         user = self._db_user
-        if not user or user.is_active:
+        if not user or user.tg_is_active:
             return False
 
         if self.is_private() and notify_user:
