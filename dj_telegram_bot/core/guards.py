@@ -150,17 +150,13 @@ def sponsor_required(func=None, *, on_inline=None, on_callback=None):
     return decorator(func) if func is not None else decorator
 
 
-def _user_flag_required(flag: str):
-    """Build a decorator that runs the handler only if the DB user has `flag` truthy."""
+def user_flag_required(flag: str):
+    """Build a decorator that runs the handler only if `user_obj.<flag>` is truthy."""
 
     def decorator(func):
         @wraps(func)
         def wrapper(self: "BaseHandler", *args, **kwargs):
-            try:
-                user = self.user_obj
-            except LookupError:
-                return False
-
+            user = self.user_obj
             if not getattr(user, flag, False):
                 return False
 
@@ -171,5 +167,4 @@ def _user_flag_required(flag: str):
     return decorator
 
 
-staff_required = _user_flag_required("is_staff")
-superuser_required = _user_flag_required("is_superuser")
+admin_required = user_flag_required("is_admin")

@@ -29,7 +29,7 @@ Decorator routing · Messages and keyboards in the admin · Fully typed
 The fastest way to build a production-ready Telegram bot on Django. You write plain functions, decorate them with a trigger, and the library does the routing. Your texts and keyboards live in the database, so you can change them from the admin without a redeploy.
 
 ```python
-from dj_telegram_bot.core.guards import staff_required
+from dj_telegram_bot.core.guards import admin_required
 from dj_telegram_bot.core.handlers import callback_handler, command_handler
 
 @command_handler("start")
@@ -45,9 +45,9 @@ def buy(ctx):
     )
 
 @command_handler("stats")
-@staff_required
+@admin_required
 def stats(ctx):
-    ctx.bot.send_message(chat_id=ctx.chat_id, text="Staff only!")
+    ctx.bot.send_message(chat_id=ctx.chat_id, text="Admins only!")
 ```
 
 > **Tip:** always pass arguments by name (`chat_id=...`, `text=...`) instead of by position. Parameter order can change between Bot API updates, keyword arguments keep your code working.
@@ -59,8 +59,8 @@ def stats(ctx):
 | 🧭 **Decorator routing** | `@command_handler`, `@message_handler`, `@callback_handler`, `@inline_handler`, `@chosen_handler`, plus step handlers and `*` wildcards |
 | 🧩 **Function or class handlers** | Use whichever style you like. Classes inherit from `UpdateHandler`, and everything is imported from `dj_telegram_bot.core.handlers` |
 | ⌨️ **Edit from the admin** | Build messages and keyboards visually in the Django admin. No redeploy |
-| 🛡️ **Built-in guards** | `@sponsor_required`, `@staff_required`, `@superuser_required`, and `@before_handler` for your own checks |
-| 👤 **Optional user model** | Let the bot create users, bring your own model, or use none at all |
+| 🛡️ **Built-in guards** | `@sponsor_required`, `@admin_required`, `@user_flag_required` and `@before_handler` for your own checks |
+| 👤 **Telegram user model** | Ready to use out of the box. Add your own fields, or combine it with Django's `User` |
 | 🔒 **Fully typed** | The whole Telegram Bot API is modeled with Pydantic, with autocomplete everywhere |
 | 🛠️ **Maintenance mode** | Pause the bot and show a custom message, from the admin or from code |
 | 🌐 **Proxy and local server** | SOCKS5 proxy and local Bot API server (TDLib) support |
