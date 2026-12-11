@@ -277,7 +277,7 @@ class BaseHandler:
     def has_started_bot(self) -> bool:
         return self._db_user is not None
 
-    def _rebuild_as_class(self, cls: type[BaseHandler]) -> BaseHandler:
+    def _rebuild_as_class(self, cls: type[Any]) -> BaseHandler:
         """Create a new handler instance of the given class for the current update.
 
         Passes the update, bot and already-loaded database user to the new instance,
