@@ -24,11 +24,12 @@ INSTALLED_APPS = [
     "dj_telegram_bot.contrib",
 ]
 
-BOT_TOKEN = "your-telegram-bot-token"
-TM_WEBHOOK_URL = "https://api.telegram.org"  # or your local Bot API server(TDLib)
+DJ_TELEGRAM_BOT = {
+    "BOT_TOKEN": "123:ABC",
+}
 ```
 
-See [Configuration](configuration.md) for every setting.
+See [Configuration](configuration.md) for all settings.
 
 ## 3. URLs and migrations
 
@@ -68,7 +69,8 @@ Telegram answers `"Webhook was set"`.
 
 ## 5. Write your first handler
 
-Create a `bot_handlers/` package in any Django app. Every `.py` file in it (except files starting with `_`) is imported at startup, so the handlers inside are registered automatically:
+Create a `bot_handlers/` package in any Django app.
+Every `.py` file in it (except files starting with `_`) is imported at startup, so the handlers inside are registered automatically:
 
 ```text
 your_app/
@@ -81,7 +83,7 @@ from dj_telegram_bot.core.handlers import command_handler
 
 @command_handler("start")
 def start(ctx):
-    ctx.bot.send_message(ctx.chat_id, "Hello!")
+    ctx.bot.send_message(chat_id=ctx.chat_id, text="Hello!")
 ```
 
 Start Django, open your bot in Telegram and send `/start`. It answers **Hello!**
@@ -94,7 +96,7 @@ Pick the line that matches what you want to do:
 | --- | --- |
 | reply to other commands, messages and buttons | [Handlers](handlers.md) |
 | copy a working example | [Examples](examples.md) |
-| build a conversation ("what's your name?" → answer) | [Steps](handlers.md#steps), which need a [user model](users.md) |
+| build a conversation ("what's your name?" → answer) | [Steps](handlers.md#steps) |
 | limit a command to staff, or require joining a channel | [Access control](access-control.md) |
 | block users or pause the bot | [Before handlers](before-handlers.md) |
 | edit texts and keyboards without redeploying | [Messages & keyboards](admin.md) |

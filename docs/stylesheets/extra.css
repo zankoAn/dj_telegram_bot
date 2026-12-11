@@ -129,6 +129,10 @@
   background: var(--md-code-bg-color);
 }
 
+table code {
+    white-space: nowrap;
+}
+
 /* ---------- hero ---------- */
 .hero {
   text-align: center;

@@ -17,9 +17,9 @@ Methods mirror the Bot API in `snake_case` and return Pydantic models:
 msg = ctx.bot.send_message(chat_id=ctx.chat_id, text="<b>Hi</b>")
 print(msg.message_id)
 
-ctx.bot.send_photo(ctx.chat_id, photo="https://example.com/cat.jpg", caption="A cat")
+ctx.bot.send_photo(chat_id=ctx.chat_id, photo="https://example.com/cat.jpg", caption="A cat")
 ctx.bot.edit_message_text(...)
-ctx.bot.answer_callback_query(ctx.callback_query.id, text="Done", show_alert=True)
+ctx.bot.answer_callback_query(callback_query_id=ctx.callback_query.id, text="Done", show_alert=True)
 ```
 
 Every Telegram type lives in `dj_telegram_bot.core.types`.
@@ -49,7 +49,7 @@ Telegram errors raise `TelegramAPIError`, a subclass of `TelegramError`:
 from dj_telegram_bot.core.exceptions import TelegramAPIError
 
 try:
-    ctx.bot.send_message(chat_id, "hi")
+    ctx.bot.send_message(chat_id=chat_id, text="hi")
 except TelegramAPIError as e:
     print(e.method, e.error_code, e.description)
 ```
@@ -60,4 +60,4 @@ Network failures and invalid responses raise the same exception with `error_code
 
 - **Synchronous:** the client is built on `requests`, with a 30 second timeout (100 seconds when uploading files).
 - **Cached:** it is cached with `lru_cache`, so one client is shared per process.
-- **Proxy and local server:** configured with [`PROXY_SOCKS` and `TM_WEBHOOK_URL`](configuration.md).
+- **Proxy and local server:** configured with [`PROXY_SOCKS` and `WEBHOOK_URL`](configuration.md).

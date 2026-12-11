@@ -2,22 +2,37 @@
 
 ## Settings
 
-| Setting | Required | Description |
+All settings live in one dict, `DJ_TELEGRAM_BOT`, in your `settings.py`:
+
+```python title="settings.py"
+DJ_TELEGRAM_BOT = {
+    "BOT_TOKEN": "123:ABC",
+    "WEBHOOK_URL": "https://api.telegram.org",  # optional
+    "PROXY_SOCKS": None,  # optional
+    "USER_MODEL": "contrib.TelegramUser",  # optional
+}
+```
+
+| Key | Required | Description |
 | --- | --- | --- |
 | `BOT_TOKEN` | Yes | Bot token from BotFather. |
-| `TM_WEBHOOK_URL` | Yes | Base URL of the Bot API: `https://api.telegram.org` or your local Bot API server. |
+| `WEBHOOK_URL` | No | Base URL of the Bot API: `https://api.telegram.org` (default) or your local Bot API server. |
 | `PROXY_SOCKS` | No | SOCKS5 proxy as `IP:PORT`, used for every request to the Bot API. |
+| `USER_MODEL` | No | The model that stores Telegram users, as `"app_label.ModelName"`. Defaults to the built-in `contrib.TelegramUser`. See [User model](users.md#your-own-model). |
 
 !!! note
-    The client is created lazily on the first update. A missing `BOT_TOKEN` or `TM_WEBHOOK_URL` raises `ValueError` at that point.
+    The client is created lazily on the first update. A missing `BOT_TOKEN` raises `ImproperlyConfigured` at that point.
 
 ## Proxy
 
 You can configure a SOCKS5 proxy for your bot requests, including optional authentication credentials.
 
 ```python title="settings.py"
-# Format: username:password@host:port
-PROXY_SOCKS = "127.0.0.1:1080"
+DJ_TELEGRAM_BOT = {
+    "BOT_TOKEN": "123:ABC",
+    # Format: username:password@host:port
+    "PROXY_SOCKS": "127.0.0.1:1080",
+}
 ```
 
 Requests go through `socks5h://PROXY_SOCKS`.
@@ -36,8 +51,6 @@ The Django cache is used for:
 
 All logs use the `dj_telegram_bot` logger namespace. The webhook view logs every incoming update at `INFO` and every unhandled exception at `ERROR`.
 
-!!! info
-    The webhook view always answers Telegram with `{"ok": true}`, so a failing handler does not make Telegram retry the update.
 
 ```python title="settings.py"
 LOGGING = {

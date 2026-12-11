@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.3.0 (2026-12-11)
+
+### Breaking
+
+- Settings moved into a single `DJ_TELEGRAM_BOT` dict in `settings.py`. The separate `BOT_TOKEN`, `WEBHOOK_URL` and `PROXY_SOCKS` settings are no longer read
+- URL namespace renamed from `bot` to `dj_telegram_bot`
+- Telegram users now live in their own table, separate from `AUTH_USER_MODEL`. `TelegramUserMixin` is removed. Existing rows are not moved; see [User model](users.md)
+- No Django user is created for Telegram users anymore: no `username`, no password
+- `@staff_required` and `@superuser_required` replaced by `@admin_required`, which checks `is_admin`
+- `is_user_block()` reads `tg_is_active` (was `is_active`); `is_update_mode()` reads `is_admin` (was `is_superuser`)
+- `ctx.message` can be `None` (for example for inaccessible callback messages)
+- `ctx.sender` returns the sender chat first when there is one (anonymous admins, messages sent as a channel)
+
+### Added
+
+- `TelegramUser`: the default user model, no setup needed
+- `AbstractTelegramUser`: base class for your own user model, set with `DJ_TELEGRAM_BOT["USER_MODEL"]`. Fields: `user_id`, `step`, `tg_username`, `tg_first_name`, `tg_last_name`, `tg_is_active`, `is_admin`
+- `@user_flag_required("field")`: guard a handler with any boolean field on your user model
+- `@admin_required`
+- `TelegramUser` in the Django admin, with filters for `tg_is_active` and `is_admin`
+- Text preview column and search in the message admin
+
+### Changed
+
+- `WEBHOOK_URL` is optional and defaults to `https://api.telegram.org`
+- The keyboard builder serves its CSS, JS and fonts from the package instead of a CDN, so the admin works offline
+- Admin messages are in English
+
 ## 0.2.0 (2026-10-28)
 
 ### Breaking

@@ -77,7 +77,7 @@ or with [uv](https://docs.astral.sh/uv/):
 uv add dj_telegram_bot
 ```
 
-> **Upgrading from 0.1.x?** Read the [Migration guide](https://zankoan.github.io/dj_telegram_bot/migration/).
+> **Upgrading?** Read the [Migration guide](https://zankoan.github.io/dj_telegram_bot/migration/).
 
 ## Quick start
 
@@ -142,7 +142,7 @@ Every update is wrapped in a handler object, passes through your `@before_handle
 | limit a command or require joining a channel | [Access control](https://zankoan.github.io/dj_telegram_bot/access-control/) |
 | block users or pause the bot | [Before handlers](https://zankoan.github.io/dj_telegram_bot/before-handlers/) |
 | edit texts and keyboards without redeploying | [Messages & keyboards](https://zankoan.github.io/dj_telegram_bot/admin/) |
-| upgrade from 0.1.x | [Migration guide](https://zankoan.github.io/dj_telegram_bot/migration/) |
+| upgrade from an older version | [Migration guide](https://zankoan.github.io/dj_telegram_bot/migration/) |
 
 Full guide: **https://zankoan.github.io/dj_telegram_bot/**
 

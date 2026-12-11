@@ -14,7 +14,7 @@ from dj_telegram_bot.core.handlers import command_handler
 
 @command_handler("help")
 def help_(ctx):
-    ctx.bot.send_message(ctx.chat_id, "Send /start to begin.")
+    ctx.bot.send_message(chat_id=ctx.chat_id, text="Send /start to begin.")
 ```
 
 ### Read a command argument
@@ -27,7 +27,7 @@ from dj_telegram_bot.core.handlers import command_handler
 @command_handler("start*")
 def start(ctx):
     payload = ctx.command.removeprefix("start").strip()   # "ref_42", or "" for plain /start
-    ctx.bot.send_message(ctx.chat_id, f"Welcome! Referral: {payload or 'none'}")
+    ctx.bot.send_message(chat_id=ctx.chat_id, text=f"Welcome! Referral: {payload or 'none'}")
 ```
 
 More in [Triggers and wildcards](handlers.md#triggers-and-wildcards).
@@ -40,7 +40,7 @@ from dj_telegram_bot.core.handlers import callback_handler
 @callback_handler("buy_*")
 def buy(ctx):
     item = ctx.callback_data.removeprefix("buy_")
-    ctx.bot.answer_callback_query(ctx.callback_query.id, text=f"Added {item}")
+    ctx.bot.answer_callback_query(callback_query_id=ctx.callback_query.id, text=f"Added {item}")
 ```
 
 Build the buttons themselves in the admin: [Messages & keyboards](admin.md).
@@ -52,7 +52,7 @@ from dj_telegram_bot.core.handlers import message_handler
 
 @message_handler("*", priority=-10)   # tried last
 def fallback(ctx):
-    ctx.bot.send_message(ctx.chat_id, "Sorry, I didn't understand that.")
+    ctx.bot.send_message(chat_id=ctx.chat_id, text="Sorry, I didn't understand that.")
 ```
 
 ## Conversations
@@ -67,12 +67,12 @@ from dj_telegram_bot.core.handlers import command_handler, message_step_handler
 @command_handler("register")
 def register(ctx):
     ctx.set_step("ask_name")
-    ctx.bot.send_message(ctx.chat_id, "What's your name?")
+    ctx.bot.send_message(chat_id=ctx.chat_id, text="What's your name?")
 
 @message_step_handler("ask_name")
 def got_name(ctx):
     ctx.set_step("home")
-    ctx.bot.send_message(ctx.chat_id, f"Nice to meet you, {ctx.text}!")
+    ctx.bot.send_message(chat_id=ctx.chat_id, text=f"Nice to meet you, {ctx.text}!")
 ```
 
 ### Keep related handlers together
@@ -83,7 +83,7 @@ from dj_telegram_bot.core.handlers import UpdateHandler, command_handler, callba
 class Shop(UpdateHandler):
     @command_handler("shop")
     def open_shop(self):
-        self.bot.send_message(self.chat_id, "Welcome to the shop")
+        self.bot.send_message(chat_id=self.chat_id, text="Welcome to the shop")
 
     @callback_handler("buy_*")
     def buy(self):
@@ -98,13 +98,13 @@ class Shop(UpdateHandler):
 The guard goes **under** the route decorator. It needs a [user model](users.md) with `is_staff`. For everyone else it stays silent.
 
 ```python title="bot_handlers/admin.py"
-from dj_telegram_bot.core.guards import staff_required
+from dj_telegram_bot.core.guards import admin_required
 from dj_telegram_bot.core.handlers import command_handler
 
 @command_handler("stats")
-@staff_required
+@admin_required
 def stats(ctx):
-    ctx.bot.send_message(ctx.chat_id, "Staff only!")
+    ctx.bot.send_message(chat_id=ctx.chat_id, text="Staff only!")
 ```
 
 More in [Access control](access-control.md).
@@ -120,12 +120,12 @@ from dj_telegram_bot.core.handlers import callback_handler, command_handler
 @command_handler("start")
 @sponsor_required
 def start(ctx):
-    ctx.bot.send_message(ctx.chat_id, "Welcome!")
+    ctx.bot.send_message(chat_id=ctx.chat_id, text="Welcome!")
 
 @callback_handler("sponsor_required")
 def sponsor_confirmed(ctx):
     if SponsorGuard(ctx).ensure_joined(use_cache=False):
-        ctx.bot.send_message(ctx.chat_id, "Thanks, you can use the bot now!")
+        ctx.bot.send_message(chat_id=ctx.chat_id, text="Thanks, you can use the bot now!")
 ```
 
 More in [the steps](access-control.md#sponsor_required).

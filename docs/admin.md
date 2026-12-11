@@ -30,7 +30,7 @@ from dj_telegram_bot.core.keyboard import KeyboardBuilder
 def start(ctx):
     msg = MessageService.get_msg_by_step("home")
     markup = KeyboardBuilder(msg).build()
-    ctx.bot.send_message(ctx.chat_id, msg.text, reply_markup=markup)
+    ctx.bot.send_message(chat_id=ctx.chat_id, text=msg.text, reply_markup=markup)
 ```
 
 ## Options the admin cannot store

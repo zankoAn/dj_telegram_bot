@@ -7,7 +7,7 @@ from dj_telegram_bot.core.handlers import command_handler
 
 @command_handler("start")
 def start(ctx):
-    ctx.bot.send_message(ctx.chat_id, "Hello!")
+    ctx.bot.send_message(chat_id=ctx.chat_id, text="Hello!")
 ```
 
 `ctx` is the **handler object**: it gives you the bot, the chat, the text, the user and more. The full list is in [Handler object](handler-object.md).
@@ -54,7 +54,7 @@ from dj_telegram_bot.core.handlers import CommandHandler, command_handler
 
 @command_handler("start")
 def start(ctx: CommandHandler):
-    ctx.bot.send_message(ctx.chat_id, "Hello!")
+    ctx.bot.send_message(chat_id=ctx.chat_id, text="Hello!")
 ```
 
 The class of `ctx` depends on the decorator:
@@ -86,7 +86,7 @@ from dj_telegram_bot.core.handlers import UpdateHandler, command_handler, callba
 class Shop(UpdateHandler):
     @command_handler("shop")
     def open_shop(self):
-        self.bot.send_message(self.chat_id, "Welcome to the shop")
+        self.bot.send_message(chat_id=self.chat_id, text="Welcome to the shop")
 
     @callback_handler("buy_*")
     def buy(self):
@@ -116,7 +116,7 @@ A trigger is an exact string, or a string with `*`:
 | `"*promo*"` | anything containing `promo` |
 | `"*"` | everything |
 
-`*` is only allowed at the start, the end, or both. `"a*b"` raises `ValueError` when the module loads.
+A `*` in the middle (like `"a*b"`) is not valid and gives an error.
 
 !!! warning "Command arguments"
     `ctx.command` is the whole text after the slash. `/start` gives `"start"`, but `/start ref_42` gives `"start ref_42"`, and `/start@MyBot` gives `"start@MyBot"`. Use `"start*"` to accept arguments:
@@ -151,7 +151,7 @@ def buy_premium(ctx): ...
 
 ## Steps
 
-A step is a short string stored on the user (`user.step`, default `"home"`). It lets you build conversations: ask something, set a step, handle the next message.
+A step is a short string stored on the Telegram user (read it with `ctx.user_step`, change it with `ctx.set_step()`). Default is `"home"`. It lets you build conversations: ask something, set a step, handle the next message.
 
 ```python
 from dj_telegram_bot.core.handlers import command_handler, message_step_handler
@@ -159,20 +159,34 @@ from dj_telegram_bot.core.handlers import command_handler, message_step_handler
 @command_handler("register")
 def register(ctx):
     ctx.set_step("ask_name")
-    ctx.bot.send_message(ctx.chat_id, "What's your name?")
+    ctx.bot.send_message(chat_id=ctx.chat_id, text="What's your name?")
 
 @message_step_handler("ask_name")
 def got_name(ctx):
     ctx.set_step("home")
-    ctx.bot.send_message(ctx.chat_id, f"Nice to meet you, {ctx.text}!")
+    ctx.bot.send_message(chat_id=ctx.chat_id, text=f"Nice to meet you, {ctx.text}!")
 ```
-
-!!! warning
-    Step handlers need a [database user](users.md) with `user_id` and `step` fields. Without one, `user_step` is an empty string and they never match.
+!!! note
+    The step is stored on the [Telegram user model](users.md). By default, the user is created when they send a message to the bot in a private chat.
 
 - An exact trigger always wins over a step, so a user in `ask_name` who taps a button with an exact handler still reaches that handler.
 - Step handlers also fire for non-text messages (photo, contact, location). `ctx.text` is empty in that case.
 - `callback_step_handler` does the same for inline button presses.
+
+## Slow handlers
+
+The webhook view runs your handler **inside the request** and answers Telegram only after it returns. If your handler is too slow, Telegram gets no answer and sends the same update again, so it may run more than once.
+
+Move heavy work (reports, downloads, payments, slow APIs) to a background task, and reply to the user:
+
+```python
+from dj_telegram_bot.core.handlers import command_handler
+
+@command_handler("report")
+def report(ctx):
+    ctx.bot.send_message(chat_id=ctx.chat_id, text="Preparing your report...")
+    build_report.delay(ctx.chat_id)  # Celery, django-rq, ...
+```
 
 ## Unmatched updates
 

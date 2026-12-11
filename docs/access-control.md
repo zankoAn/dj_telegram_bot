@@ -5,15 +5,15 @@ Guards decide whether a handler runs. Put them **under** the route decorator.
 | Decorator | Lets the update through when | When blocked |
 | --- | --- | --- |
 | [`@sponsor_required`](#sponsor_required) | the user joined every sponsor channel | sends a join prompt |
-| [`@staff_required`](#staff_required-and-superuser_required) | the database user has `is_staff` | silent |
-| [`@superuser_required`](#staff_required-and-superuser_required) | the database user has `is_superuser` | silent |
+| [`@admin_required`](#admin_required) | the Telegram user has `is_admin` | silent |
+| [`@user_flag_required("field")`](#user_flag_required) | the Telegram user has that boolean field set | silent |
 
 ```python
-from dj_telegram_bot.core.guards import sponsor_required, staff_required
+from dj_telegram_bot.core.guards import admin_required
 from dj_telegram_bot.core.handlers import command_handler
 
 @command_handler("stats")
-@staff_required
+@admin_required
 def stats(ctx):
     ...
 ```
@@ -21,11 +21,27 @@ def stats(ctx):
 !!! tip
     When a guard blocks the update, the handler does not run and the guard returns `False`.
 
-## `@staff_required` and `@superuser_required`
+## `@admin_required`
 
-They check the flag on the database user, so they need a [user model](users.md). They also block when there is no database user.
+Checks `is_admin` on the [Telegram user](users.md). Tick it for your admins in the Django admin. It also blocks when there is no Telegram user.
 
-They are **silent**: the user gets no reply. To send a message, use [`@before_handler`](before-handlers.md) or check `ctx.user_obj.is_staff` inside the handler.
+It is **silent**: the user gets no reply. To send a message, use [`@before_handler`](before-handlers.md) or check `ctx.user_obj.is_admin` inside the handler.
+
+## `@user_flag_required`
+
+Guard a handler with any boolean field on your [user model](users.md#your-own-model):
+
+```python
+from dj_telegram_bot.core.guards import user_flag_required
+from dj_telegram_bot.core.handlers import command_handler
+
+@command_handler("vip")
+@user_flag_required("is_premium")
+def vip(ctx):
+    ...
+```
+
+The handler runs only when `ctx.user_obj.is_premium` is true. It is silent for everyone else, and the name must match a field on your model exactly. `@admin_required` is the same guard for `is_admin`.
 
 ## `@sponsor_required`
 
@@ -51,7 +67,7 @@ In the admin, open **Channel sponsors** and add:
 @command_handler("start")
 @sponsor_required
 def start(ctx):
-    ctx.bot.send_message(ctx.chat_id, "Welcome!")
+    ctx.bot.send_message(chat_id=ctx.chat_id, text="Welcome!")
 ```
 
 If the user has not joined every active channel, they get a prompt with one button per channel and a confirmation button. The handler does not run.
@@ -67,7 +83,7 @@ from dj_telegram_bot.core.handlers import callback_handler
 @callback_handler("sponsor_required")
 def sponsor_confirmed(ctx):
     if SponsorGuard(ctx).ensure_joined(use_cache=False):
-        ctx.bot.send_message(ctx.chat_id, "Thanks, you can use the bot now!")
+        ctx.bot.send_message(chat_id=ctx.chat_id, text="Thanks, you can use the bot now!")
 ```
 
 `ensure_joined()` returns `True` if the user joined every channel. Otherwise it sends the prompt again and returns `False`.
